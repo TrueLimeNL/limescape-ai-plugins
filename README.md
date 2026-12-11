@@ -75,21 +75,34 @@ limescape-plugin golden
 
 ## SDK and current node types
 
-This repository uses SDK **0.2.1** and Python 3.12. SDK 0.2.1 includes the
-EUPL-1.2 licence metadata and licence file required by CI. Publish this SDK
-version before running CI and deploy a platform with SDK 0.2.1 or a newer
-compatible patch before activating a bundle; SDK 0.2.0 cannot activate a
-0.2.1 bundle. Until publication, install the SDK from the sibling platform
-checkout or its locally built wheel.
+This repository uses SDK **1.0.0** (`limescape-plugin-sdk==1.0.0` on PyPI) and
+Python 3.12. A platform runs the bundle from SDK 1.0.0 on; a platform with an
+older SDK refuses it and keeps running its active version.
 
-The initial bundle contains `text_transform` plus the overrides `param_text`,
-`prompt_to_text`, `input_restapi_json`, `text_to_websearch` and `websearch_retrieve`.
-Golden cases preserve the builtin behavior. Search uses the platform's
-`websearch` capability; HTTP and credential lookups also pass through `ctx`.
+| Node type | What it does |
+|---|---|
+| [`text_transform`](src/node-types/text_transform/README.md) | The minimal example node type. |
+| [`param_text`](src/node-types/param_text/README.md), [`prompt_to_text`](src/node-types/prompt_to_text/README.md), [`input_restapi_json`](src/node-types/input_restapi_json/README.md), [`text_to_websearch`](src/node-types/text_to_websearch/README.md), [`websearch_retrieve`](src/node-types/websearch_retrieve/README.md) | Overrides of builtin node types. Golden cases preserve the builtin behavior. |
+| [`google_tag_manager`](src/node-types/google_tag_manager/README.md) | Google Tag Manager v2 actions, see below. |
+| [`limescape_sharepoint`](src/node-types/limescape_sharepoint/README.md) | Find SharePoint sites and read or write list items and document library files with Microsoft Graph. |
+| [`limescape_microsoft_todo`](src/node-types/limescape_microsoft_todo/README.md) | Read, create and update Microsoft To Do tasks with Microsoft Graph. |
+| [`limescape_package_scanner`](src/node-types/limescape_package_scanner/README.md) | Scan the dependency versions per release line in Azure DevOps or GitHub repositories, with the newest versions and OSV advisories. |
+| [`langfuse_evaluation`](src/node-types/langfuse_evaluation/README.md) | Dataset items, experiment results and scores in Langfuse. Uses the Langfuse connection from the team settings. |
+
+Search uses the platform's `websearch` capability; HTTP and credential lookups
+also pass through `ctx`. The SharePoint and To Do nodes are described in
+[Microsoft Graph integration](docs/microsoft-graph-integration.md).
+
+The four `limescape_*` and `langfuse_evaluation` node types came with release
+1.0.0 from `tl-yourivandersande/limescape-plugins` (bundle `team17`) and
+`tl-yourivandersande/limescape-plugins-langfuse` (bundle `langfuse`).
 
 ## Releasing
 
 Maintainers tag `main`: `git tag v1.4.2 && git push origin v1.4.2`.
+On a tag, CI runs `limescape-plugin compat --version`: the number must fit the
+changes since the previous release (patch for fixes, minor for anything new,
+major for a removed node type or a new SDK major).
 `release.yml` checks the tag, builds with the exact lock and wheels tested by CI,
 and publishes the archives and `SHA256SUMS`. The release notes contain the
 version and activation hash for manual activation by a platform superuser.
@@ -105,7 +118,7 @@ is published normally and the activation job is skipped.
 GitHub-hosted runners cannot reach your local platform at `localhost:8000`.
 Activate a published bundle yourself:
 
-1. Run a platform with SDK 0.2.1 or a newer compatible patch, apply the
+1. Run a platform with SDK 1.0.0 or a newer 1.x, apply the
    `plugin_manager` migrations, and set `PLUGINS_ENABLED=1` on web, api and worker.
    Restart these services after changing their environment settings.
 2. Make sure the platform can download the release assets. The default downloader

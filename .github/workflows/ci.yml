@@ -59,9 +59,12 @@ jobs:
         run: |
           previous="$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
             --limit 1 --json tagName --jq '.[0].tagName // empty')"
+          # On a tag the bundle version must fit the changes since the previous release (ADR 0040).
+          args=()
+          if [ "$GITHUB_REF_TYPE" = tag ]; then args=(--version "${GITHUB_REF_NAME#v}"); fi
           if [ -n "$previous" ]; then
             gh release download "$previous" --repo "$GITHUB_REPOSITORY" --pattern '*-meta.tar.gz' --dir build/previous
-            limescape-plugin compat --against build/previous/*-meta.tar.gz
+            limescape-plugin compat --against build/previous/*-meta.tar.gz "${args[@]}"
           else
             echo "no previous release; checking overrides against compat/legacy only"
             limescape-plugin compat

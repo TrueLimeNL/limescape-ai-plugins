@@ -9,7 +9,7 @@ dependencies = []
 [dependency-groups]
 dev = [
     # Exact pin: bundle.lock is resolved with this SDK version.
-    "limescape-plugin-sdk==0.2.2",
+    "limescape-plugin-sdk==1.0.0",
     "pytest>=8.3",
     "pytest-asyncio>=1.3",
     "ruff>=0.6",
@@ -37,8 +37,14 @@ target-version = "py312"
 select = ["E", "F", "W", "B", "I", "UP", "S"]
 ignore = ["S101"]
 
+[tool.ruff.lint.per-file-ignores]
+# Assertions on whole requests and results read better on one line; tests use fake tokens.
+"**/tests/*.py" = ["E501", "S105"]
+
 [tool.mypy]
 python_version = "3.12"
+# Each node type folder is a package, so a node can import its own modules relatively.
+mypy_path = "src/node-types"
 ignore_missing_imports = true
 explicit_package_bases = true
 

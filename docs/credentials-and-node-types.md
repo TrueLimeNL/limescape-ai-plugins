@@ -358,6 +358,21 @@ step. Another provider needs its own supported token lifecycle and tests; settin
 `oauth2=True` does not automatically implement Outlook or a custom OAuth server.
 For platform-owned Google Custom Search, use `ctx.websearch.search()` instead.
 
+## Langfuse
+
+`langfuse_evaluation` uses the team's Langfuse credential: type `langfuseApi`, with the values
+`baseUrl`, `publicKey` and `secretKey`. Studio creates it under Team settings > Langfuse, with the
+code `langfuse_api`; that type cannot be created from the credentials screen.
+
+- Selection: `ctx.credentials.resolve(code, mode="team", expected_type="langfuseApi")`. An empty
+  selection on the node means the code `langfuse_api`. There is no personal or caller variant.
+- Use: the two keys form the Basic auth header of each request to `baseUrl`. They never appear in
+  output, trace events or error messages; the public key is also sent as the scope attribute and
+  header Langfuse expects.
+- Lifecycle: static keys, no refresh. Rotating the keys in the team settings is picked up by the
+  next run. A disabled Langfuse setting makes the credential inactive, and the node then reports
+  that the team has no active Langfuse credential.
+
 ## Sources to recheck in the platform
 
 Paths are relative to the sibling `limescape-ai-platform` checkout. These are
