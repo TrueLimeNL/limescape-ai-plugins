@@ -85,6 +85,12 @@ contract. Do not reduce it to the team-only SDK example:
 See [the credential guide](docs/credentials-and-node-types.md) for resolution,
 Deep Agent propagation, current implementation gaps and acceptance cases.
 
+## Langfuse wire format
+
+`src/node-types/langfuse_evaluation/_otel.py` reproduces what the Langfuse Python SDK sends for an
+experiment item. Do not adjust attributes by reasoning: capture a current SDK against a recording
+server and update the module and its test together.
+
 ## Working with the platform repository
 
 The usual sibling checkout is `../limescape-ai-platform`. Locate it rather than
